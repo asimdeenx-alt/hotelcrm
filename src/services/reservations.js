@@ -5,6 +5,8 @@ import { BLOCKING_STATUSES } from "@/lib/constants";
 import { parseDateOnly, todayDateOnly } from "@/lib/dates";
 import { computeFolio } from "@/lib/folio";
 import { getSettings } from "@/lib/settings";
+import { randomToken } from "@/lib/server-utils";
+import { logActivity } from "@/services/leads";
 
 export const reservationInclude = {
   guest: true,
@@ -96,7 +98,7 @@ export async function createReservation(db, input, session) {
       // Codes are unique across all hotels, so check with the unscoped client.
       const exists = await prisma.reservation.findUnique({ where: { code }, select: { id: true } });
       if (exists) continue;
-      return tx.reservation.create({
+      const reservation = await tx.reservation.create({
         data: {
           code,
           guestId,
@@ -111,13 +113,35 @@ export async function createReservation(db, input, session) {
           discount: input.discount ?? 0,
           specialRequest: input.specialRequest ?? null,
           agentId: input.agentId ?? null,
+          publicToken: randomToken(),
           createdById: session.id,
         },
         include: reservationInclude,
       });
+      await linkSalesPipeline(tx, reservation, input, session);
+      return reservation;
     }
     throw new ApiError(500, "Could not generate a reservation code.");
   });
+}
+
+/**
+ * A booking made from a quotation or lead closes the sale: the quotation becomes ACCEPTED,
+ * the lead becomes WON, and both point at the new reservation.
+ */
+async function linkSalesPipeline(tx, reservation, input, session) {
+  let leadId = input.leadId ?? null;
+  if (input.quotationId) {
+    const quote = await tx.quotation.findUnique({ where: { id: input.quotationId } });
+    if (!quote) throw new ApiError(404, "Quotation not found.");
+    await tx.quotation.update({ where: { id: quote.id }, data: { status: "ACCEPTED", reservationId: quote.reservationId ?? reservation.id } });
+    leadId = leadId ?? quote.leadId;
+  }
+  if (!leadId) return;
+  const lead = await tx.lead.findUnique({ where: { id: leadId }, select: { id: true } });
+  if (!lead) throw new ApiError(404, "Lead not found.");
+  await tx.lead.update({ where: { id: leadId }, data: { status: "WON", reservationId: reservation.id, nextFollowUp: null } });
+  await logActivity(tx, leadId, "STATUS", `Booked ✔ Reservation ${reservation.code} (room ${reservation.room.number})`, session.name);
 }
 
 export async function updateReservation(db, id, input) {

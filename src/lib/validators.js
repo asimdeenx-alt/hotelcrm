@@ -1,5 +1,8 @@
 import { z } from "zod";
 import {
+  LEAD_SOURCES,
+  LEAD_STATUSES,
+  QUOTE_STATUSES,
   AGENT_TXN_TYPES,
   ATTENDANCE_STATUSES,
   BOOKING_SOURCES,
@@ -103,6 +106,9 @@ export const reservationCreateSchema = z
     rate: money.optional(),
     discount: money.default(0),
     guestId: optionalId,
+    // Booking made from a sales lead / accepted quotation — linked so the pipeline updates.
+    leadId: optionalId,
+    quotationId: optionalId,
     // Inline new guest, used when guestId is not provided.
     guest: guestSchema.partial().extend({ firstName: z.string().trim().min(1), lastName: z.string().trim().min(1) }).optional(),
     status: z.enum(["PENDING", "CONFIRMED"]).default("CONFIRMED"),
@@ -174,6 +180,14 @@ export const settingsSchema = z.object({
   checkInTime: z.string().regex(/^\d{2}:\d{2}$/),
   checkOutTime: z.string().regex(/^\d{2}:\d{2}$/),
   pointsPerCurrencyUnit: z.coerce.number().min(0).max(100),
+  upiId: z
+    .string()
+    .trim()
+    .max(80)
+    .refine((v) => v === "" || /^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(v), "must look like name@bank")
+    .default(""),
+  upiPayeeName: z.string().trim().max(80).default(""),
+  advancePercent: z.coerce.number().min(0).max(100).default(30),
 });
 
 // ─── Housekeeping inspection ─────────────────────────────────────────────
@@ -291,3 +305,77 @@ export const accountEntrySchema = z.object({
   method: z.enum(PAYMENT_METHODS).default("CASH"),
   reference: optionalText(120),
 });
+
+// ─── Sales: leads & quotations ───────────────────────────────────────────
+const optionalPositiveMoney = z.preprocess((v) => (v === "" || v === undefined || v === null ? null : v), money.nullable());
+const optionalDateTime = z.preprocess(
+  (v) => (v === "" || v === undefined || v === null ? null : v),
+  z.string().refine((v) => !Number.isNaN(Date.parse(v)), "must be a date and time").nullable()
+);
+
+export const leadSchema = z.object({
+  name: z.string().trim().min(1, "is required").max(120),
+  phone: optionalText(40),
+  email: optionalText(191),
+  source: z.enum(LEAD_SOURCES).default("PHONE"),
+  status: z.enum(LEAD_STATUSES).optional(),
+  checkIn: optionalDate,
+  checkOut: optionalDate,
+  adults: z.coerce.number().int().min(1).max(500).default(2),
+  children: z.coerce.number().int().min(0).max(500).default(0),
+  rooms: z.coerce.number().int().min(1).max(500).default(1),
+  budget: optionalPositiveMoney,
+  message: optionalText(),
+  assignedToId: optionalId,
+  nextFollowUp: optionalDateTime,
+  lostReason: optionalText(191),
+});
+
+export const leadActivitySchema = z.object({
+  type: z.enum(["NOTE", "CALL", "WHATSAPP", "EMAIL"]),
+  text: z.string().trim().min(1, "is required").max(2000),
+});
+
+/** Public enquiry form and lead webhook (Meta / Google lead ads via Zapier, Pabbly, Make…). */
+export const publicEnquirySchema = z.object({
+  name: z.string().trim().min(1, "is required").max(120),
+  phone: optionalText(40),
+  email: z.preprocess((v) => (v === "" || v === undefined ? null : v), z.string().trim().email("must be a valid email").max(191).nullable()),
+  checkIn: optionalDate,
+  checkOut: optionalDate,
+  adults: z.coerce.number().int().min(1).max(500).default(2),
+  children: z.coerce.number().int().min(0).max(500).default(0),
+  rooms: z.coerce.number().int().min(1).max(500).default(1),
+  message: optionalText(2000),
+  source: z.enum(LEAD_SOURCES).default("WEBSITE"),
+  company_website: z.string().max(0, "spam").optional(), // honeypot: real people leave it empty
+});
+
+export const quotationSchema = z
+  .object({
+    leadId: optionalId,
+    guestName: z.string().trim().min(1, "is required").max(120),
+    phone: optionalText(40),
+    email: optionalText(191),
+    checkIn: dateString,
+    checkOut: dateString,
+    adults: z.coerce.number().int().min(1).max(500).default(2),
+    children: z.coerce.number().int().min(0).max(500).default(0),
+    discount: money.default(0),
+    validUntil: optionalDate,
+    notes: optionalText(),
+    items: z
+      .array(
+        z.object({
+          roomTypeId: optionalId,
+          description: z.string().trim().min(1, "is required").max(191),
+          quantity: z.coerce.number().int().min(1).max(500),
+          nights: z.coerce.number().int().min(1).max(365),
+          rate: money,
+        })
+      )
+      .min(1, "add at least one line"),
+  })
+  .refine((d) => d.checkOut > d.checkIn, { message: "Check-out must be after check-in", path: ["checkOut"] });
+
+export const quotationStatusSchema = z.object({ status: z.enum(QUOTE_STATUSES) });

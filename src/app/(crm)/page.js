@@ -13,6 +13,10 @@ import { formatMoney, fullName } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { forHotel } from "@/lib/tenant";
 import { getSettings } from "@/lib/settings";
+import { TodayPanel } from "@/components/dashboard/today-panel";
+import { serialize } from "@/lib/api";
+import { getBaseUrl } from "@/lib/server-utils";
+import { getReminders } from "@/services/reminders";
 
 export const metadata = { title: "Dashboard" };
 
@@ -175,6 +179,18 @@ export default async function DashboardPage({ searchParams }) {
           tone="rose"
         />
       </div>
+
+      {can(session.role, "reservations") && (
+        <div className="mt-6">
+          <TodayPanel
+            reminders={serialize(await getReminders(session))}
+            hotelName={settings.hotelName}
+            currency={settings.currency}
+            checkInTime={settings.checkInTime}
+            baseUrl={await getBaseUrl()}
+          />
+        </div>
+      )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">

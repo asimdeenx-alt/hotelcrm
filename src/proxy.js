@@ -3,8 +3,12 @@
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
 
+// Pages guests open without logging in: website enquiry form, shared quotation and voucher.
+const PUBLIC_PREFIXES = ["/enquiry/", "/q/", "/v/"];
+
 export async function proxy(request) {
   const { pathname, search } = request.nextUrl;
+  if (PUBLIC_PREFIXES.some((p) => pathname.startsWith(p))) return NextResponse.next();
   const session = await verifySession(request.cookies.get(SESSION_COOKIE)?.value);
 
   if (pathname === "/login" || pathname === "/signup") {

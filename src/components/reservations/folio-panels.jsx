@@ -204,7 +204,12 @@ export function PaymentsPanel({ reservation, currency, balance, canEdit }) {
                 <TableCell>{humanize(p.method)}</TableCell>
                 <TableCell className="text-muted-foreground">{p.reference || "—"}</TableCell>
                 <TableCell className="text-muted-foreground">{p.receivedBy?.name || "—"}</TableCell>
-                <TableCell className="pr-6 text-right tabular-nums">{formatMoney(p.amount, currency)}</TableCell>
+                <TableCell className="pr-6 text-right tabular-nums">
+                  {formatMoney(p.amount, currency)}
+                  <a href={`/reservations/${reservation.id}/receipt/${p.id}`} className="ml-2 text-xs font-medium text-primary hover:underline">
+                    Receipt
+                  </a>
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

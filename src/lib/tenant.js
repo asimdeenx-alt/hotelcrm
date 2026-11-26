@@ -20,8 +20,11 @@ const HOTEL_MODELS = new Set([
   "Attendance",
   "SalaryPayment",
   "AccountEntry",
+  "Lead",
+  "LeadActivity",
+  "Quotation",
 ]);
-// PurchaseItem is only ever created nested inside its PurchaseBill and read through it.
+// PurchaseItem / QuotationItem are only ever created nested inside their parent and read through it.
 // Models that belong to a hotel through their reservation.
 const RESERVATION_MODELS = new Set(["Charge", "Payment"]);
 

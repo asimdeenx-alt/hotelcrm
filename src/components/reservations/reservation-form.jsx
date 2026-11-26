@@ -17,23 +17,23 @@ import { GuestPicker } from "./guest-picker";
 
 const EMPTY_GUEST = { firstName: "", lastName: "", email: "", phone: "", nationality: "" };
 
-export function ReservationForm({ currency, initialGuest = null }) {
+export function ReservationForm({ currency, initialGuest = null, prefill = {} }) {
   const router = useRouter();
   const { request, pending } = useApi();
   const today = todayDateOnly();
 
   const [stay, setStay] = useState({
-    checkIn: toDateInput(today),
-    checkOut: toDateInput(addDays(today, 1)),
-    adults: 2,
-    children: 0,
+    checkIn: prefill.checkIn ?? toDateInput(today),
+    checkOut: prefill.checkOut ?? toDateInput(addDays(today, 1)),
+    adults: prefill.adults ?? 2,
+    children: prefill.children ?? 0,
   });
   const [rooms, setRooms] = useState([]);
   const [loadingRooms, setLoadingRooms] = useState(false);
   const [roomId, setRoomId] = useState(null);
   const [guest, setGuest] = useState(initialGuest);
-  const [newGuest, setNewGuest] = useState(null);
-  const [details, setDetails] = useState({ source: "WALK_IN", rate: "", discount: "0", status: "CONFIRMED", specialRequest: "", agentId: "" });
+  const [newGuest, setNewGuest] = useState(prefill.newGuest ?? null);
+  const [details, setDetails] = useState({ source: prefill.source ?? "WALK_IN", rate: prefill.rate ?? "", discount: prefill.discount ?? "0", status: "CONFIRMED", specialRequest: prefill.specialRequest ?? "", agentId: "" });
   const [agents, setAgents] = useState([]);
 
   useEffect(() => {
@@ -88,6 +88,8 @@ export function ReservationForm({ currency, initialGuest = null }) {
       roomId,
       source: details.source,
       agentId: details.agentId || null,
+      leadId: prefill.leadId ?? null,
+      quotationId: prefill.quotationId ?? null,
       status: details.status,
       discount: details.discount || 0,
       specialRequest: details.specialRequest,

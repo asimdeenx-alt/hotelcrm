@@ -6,7 +6,9 @@ import {
   CalendarCheck2,
   CalendarRange,
   CreditCard,
+  FileSignature,
   FileText,
+  Megaphone,
   IdCard,
   KeyRound,
   Landmark,
@@ -30,6 +32,13 @@ export const NAV_SECTIONS = [
       { href: "/reservations", label: "Reservations", icon: CalendarRange, permission: "reservations" },
       { href: "/guests", label: "Guests", icon: Users, permission: "guests" },
       { href: "/rooms", label: "Rooms", icon: BedDouble, permission: "rooms" },
+    ],
+  },
+  {
+    label: "Sales",
+    items: [
+      { href: "/leads", label: "Leads & enquiries", icon: Megaphone, permission: "leads" },
+      { href: "/quotations", label: "Quotations", icon: FileSignature, permission: "quotations" },
     ],
   },
   {

@@ -53,6 +53,18 @@ export function SettingsForm({ settings }) {
         </CardContent>
       </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg font-semibold">UPI payments</CardTitle>
+          <CardDescription>Adds a scan-to-pay QR and UPI link to quotations and booking vouchers (INR only).</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 sm:grid-cols-2">
+          {field("upiId", "UPI ID", { placeholder: "tajhotel@okicici" }, "Leave empty to hide UPI payment.")}
+          {field("upiPayeeName", "Name shown in the UPI app", { placeholder: "Taj Hotels Pvt Ltd" })}
+          {field("advancePercent", "Advance on quotations (%)", { type: "number", min: 0, max: 100, step: "1" }, "QR amount on a quotation, e.g. 30% of the total.")}
+        </CardContent>
+      </Card>
+
       <div className="flex justify-end">
         <Button type="submit" disabled={pending}>
           Save settings

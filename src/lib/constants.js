@@ -11,7 +11,11 @@ export const PAYMENT_METHODS = ["CASH", "CARD", "BANK_TRANSFER", "ONLINE"];
 export const GUEST_TIERS = ["REGULAR", "SILVER", "GOLD", "PLATINUM"];
 export const TASK_STATUSES = ["PENDING", "IN_PROGRESS", "DONE"];
 export const TASK_PRIORITIES = ["LOW", "NORMAL", "HIGH", "URGENT"];
-export const AGENT_TXN_TYPES = ["INVOICE", "PAYMENT", "COMMISSION", "ADJUSTMENT"];
+export const LEAD_SOURCES = ["PHONE", "WALK_IN", "WEBSITE", "WHATSAPP", "META_ADS", "GOOGLE_ADS", "EMAIL", "AGENT", "OTA", "OTHER"];
+export const LEAD_STATUSES = ["NEW", "CONTACTED", "QUOTED", "WON", "LOST"];
+export const OPEN_LEAD_STATUSES = ["NEW", "CONTACTED", "QUOTED"];
+export const QUOTE_STATUSES = ["DRAFT", "SENT", "ACCEPTED", "DECLINED", "EXPIRED"];
+export const AGENT_TXN_TYPES =["INVOICE", "PAYMENT", "COMMISSION", "ADJUSTMENT"];
 export const ATTENDANCE_STATUSES = ["PRESENT", "ABSENT", "HALF_DAY", "LEAVE", "HOLIDAY"];
 export const PURCHASE_CATEGORIES = ["Kitchen", "Bar", "Housekeeping", "Laundry", "Maintenance", "Linen", "Office", "Other"];
 export const EXPENSE_CATEGORIES = ["Electricity", "Water", "Gas / Fuel", "Rent", "Repairs", "Marketing", "Internet / Phone", "Taxes & Fees", "Commission", "Miscellaneous"];
@@ -45,6 +49,17 @@ export const STATUS_TONES = {
 
   INCOME: "success",
   EXPENSE: "danger",
+
+  NEW: "info",
+  CONTACTED: "violet",
+  QUOTED: "warning",
+  WON: "success",
+  LOST: "muted",
+  DRAFT: "muted",
+  SENT: "info",
+  ACCEPTED: "success",
+  DECLINED: "danger",
+  EXPIRED: "muted",
   OUT_OF_ORDER: "muted",
 
   PENDING: "warning",
@@ -82,4 +97,7 @@ export const DEFAULT_SETTINGS = {
   checkInTime: "14:00",
   checkOutTime: "11:00",
   pointsPerCurrencyUnit: "1", // loyalty points earned per 1 unit paid on checkout
+  upiId: "", // e.g. tajhotel@okicici — enables UPI payment links and QR codes
+  upiPayeeName: "",
+  advancePercent: "30", // advance asked on quotations (UPI QR amount)
 };

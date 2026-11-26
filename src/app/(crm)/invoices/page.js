@@ -31,11 +31,13 @@ export default async function InvoicesPage({ searchParams }) {
   const settings = await getSettings(session.hotelId);
   const money = (v) => formatMoney(v, settings.currency);
 
-  // An invoice exists for every stay that has started; listed by check-out date.
+  // An invoice exists for every stay that has started. Show stays that overlap the chosen
+  // dates, so in-house guests and early check-outs are included too.
   const reservations = await prisma.reservation.findMany({
     where: {
       status: { in: ["CHECKED_IN", "CHECKED_OUT"] },
-      checkOut: { gte: parseDateOnly(from), lt: addDays(parseDateOnly(to), 1) },
+      checkIn: { lt: addDays(parseDateOnly(to), 1) },
+      checkOut: { gte: parseDateOnly(from) },
       ...(q
         ? {
             OR: [
@@ -58,7 +60,7 @@ export default async function InvoicesPage({ searchParams }) {
 
   return (
     <>
-      <PageHeader eyebrow="Finance" title="Invoices" description="Every guest bill by check-out date. Open one to view or print it.">
+      <PageHeader eyebrow="Finance" title="Invoices" description="Every guest bill for stays in the chosen dates. Open one to view or print it.">
         <RangePicker from={from} to={to} />
       </PageHeader>
 

@@ -51,6 +51,9 @@ export default async function ReservationDetailPage({ params }) {
         <Button variant="outline" asChild>
           <Link href={`/reservations/${r.id}/invoice`}>Invoice</Link>
         </Button>
+        <Button variant="outline" asChild>
+          <Link href={`/reservations/${r.id}/voucher`}>Voucher · WhatsApp</Link>
+        </Button>
         {editable && <EditStayDialog reservation={r} />}
         {canManage && <ReservationActions reservation={r} balance={folio.balance} role={session.role} currency={settings.currency} />}
       </PageHeader>

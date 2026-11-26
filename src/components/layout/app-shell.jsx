@@ -9,6 +9,7 @@ import { can } from "@/lib/permissions";
 import { humanize, initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { NAV_SECTIONS } from "./nav-items";
+import { NotificationBell } from "./notification-bell";
 
 function isActive(pathname, href) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -98,7 +99,7 @@ function Sidebar({ session, hotelName, onNavigate }) {
   );
 }
 
-export function AppShell({ session, hotelName, notice, children }) {
+export function AppShell({ session, hotelName, notice, notifications, children }) {
   const [open, setOpen] = useState(false);
   const today = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
 
@@ -136,6 +137,7 @@ export function AppShell({ session, hotelName, notice, children }) {
             <p className="hidden text-sm text-muted-foreground lg:block">{today}</p>
           </div>
           <div className="flex items-center gap-3">
+            {notifications && <NotificationBell items={notifications} />}
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold leading-tight">{session.name}</p>
               <p className="text-xs text-muted-foreground">{humanize(session.role)}</p>

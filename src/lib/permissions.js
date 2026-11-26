@@ -20,6 +20,8 @@ const PERMISSIONS = {
   billing: ["ADMIN", "MANAGER", "RECEPTIONIST", "ACCOUNTANT"],
   reports: ["ADMIN", "MANAGER", "ACCOUNTANT"],
   "housekeeping.inspect": ["ADMIN", "MANAGER", "HOUSEKEEPING"],
+  leads: ["ADMIN", "MANAGER", "RECEPTIONIST"],
+  quotations: ["ADMIN", "MANAGER", "RECEPTIONIST"],
   invoices: ["ADMIN", "MANAGER", "RECEPTIONIST", "ACCOUNTANT"],
   "reports.daily": ["ADMIN", "MANAGER", "RECEPTIONIST", "ACCOUNTANT"],
   agents: ["ADMIN", "MANAGER", "ACCOUNTANT"],

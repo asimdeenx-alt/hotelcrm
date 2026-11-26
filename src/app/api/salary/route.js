@@ -10,6 +10,9 @@ export const POST = route("salary", async (request, { db }) => {
   const employee = await db.employee.findUnique({ where: { id: input.employeeId } });
   if (!employee) throw new ApiError(404, "Employee not found.");
 
+  const already = await db.salaryPayment.findFirst({ where: { employeeId: employee.id, month: input.month }, select: { id: true } });
+  if (already) throw new ApiError(409, `${employee.name}'s salary for ${input.month} is already paid.`);
+
   const { start, end } = monthRange(input.month);
   const records = await db.attendance.findMany({
     where: { employeeId: employee.id, date: { gte: start, lt: end } },
